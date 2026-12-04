@@ -29,8 +29,10 @@ button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 .wcard{background:var(--card);color:var(--tx);border-radius:20px;padding:28px 24px;text-align:center;max-width:320px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.4);animation:pop .35s ease-out}
 .wcard .big{font-size:64px;line-height:1}.wcard h2{margin:10px 0 4px;font-size:24px}.wcard p{margin:4px 0 16px;color:var(--mut);font-size:16px}
 @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.cell:nth-child(4n+2),.cell:nth-child(4n+3){}
 .cell:nth-child(4n+2){border-right:3px solid var(--bd2)}
 .cell:nth-child(n+5):nth-child(-n+8){border-bottom:3px solid var(--bd2)}
+.cell:nth-child(n+5):nth-child(-n+8){}
 .c0{--cc:var(--A)}.c1{--cc:var(--B)}.c2{--cc:var(--C)}.c3{--cc:var(--D)}.cell.given{background:color-mix(in srgb,var(--cc) 32%,var(--card))}
 .cell.conf{box-shadow:inset 0 0 0 3px var(--A)}
 .cell.ok{background:var(--ok)}.cell.bad{background:var(--bad)}.cell.empty{background:var(--emp)}
@@ -58,7 +60,7 @@ button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 </div>
 <div class="timer" id="time">00:00</div>
 <div class="warn" id="warn"></div>
-<div class="win" id="win"><div class="wcard"><div class="big" id="wem">🎉</div><h2 id="wtt">ทำสำเร��จแล้ว!</h2><p id="wtxt"></p><div class="row"><button class="pri" id="again">เล่นอีกครั้ง</button><button id="close">ปิด</button></div></div></div>
+<div class="win" id="win"><div class="wcard"><div class="big" id="wem">🎉</div><h2 id="wtt">ทำสำเร็จแล้ว!</h2><p id="wtxt"></p><div class="row"><button class="pri" id="again">เล่นอีกครั้ง</button><button id="close">ปิด</button></div></div></div>
 <div class="heads"><div class="c0"></div><div class="c1"></div><div class="c2"></div><div class="c3"></div></div>
 <div class="board" id="board"></div>
 <div class="tray" id="tray"></div>
@@ -99,13 +101,13 @@ function render(){var cs=conflicts(),cells=$('board').children;
 for(var i=0;i<16;i++){var el=cells[i],v=gr[i],cl='cell c'+(i&3);
 if(giv[i])cl+=' given';
 if(cmp&&!giv[i]){cl+=v<0?' empty':(v===sol[i]?' ok':' bad')}
-if(cs[i])cl+=' conf';el.className=cl;el.textContent=v>=0?LET[v]:''}
+el.className=cl;el.textContent=v>=0?LET[v]:''}
 var tl=$('tray').children;for(var k=0;k<5;k++)tl[k].classList.toggle('sel',sel===(k<4?k:-2))}
 function build(){var b=$('board');b.innerHTML='';for(var i=0;i<16;i++){var d=document.createElement('div');d.dataset.i=i;d.className='cell';d.addEventListener('pointerdown',cellDown);b.appendChild(d)}
 var t=$('tray');t.innerHTML='';for(var k=0;k<5;k++){var e=document.createElement('div');e.className='tile'+(k<4?'':' er');e.innerHTML='<span>'+(k<4?LET[k]:'⌫')+'</span>';e.dataset.v=k<4?k:-2;e.addEventListener('pointerdown',tileDown);t.appendChild(e)}
 var dd=$('diff');dd.innerHTML='';DIFFS.forEach(function(d,n){var bt=document.createElement('button');bt.textContent=d[0];bt.className=n===diff?'on':'';bt.onclick=function(){diff=n;build();newGame()};dd.appendChild(bt)})}
 function setCell(i,v){if(locked||giv[i])return;gr[i]=v<0?-1:v;cmp=false;$('msg').textContent='';render()}
-function checkWin(){for(var i=0;i<16;i++)if(gr[i]!==sol[i])return;locked=true;stop();var e=Math.round(elapsed());$('msg').textContent='🎉 สำเร็จ! ใช้เวลา '+fmt(e);$('wtxt').textContent='ระดับ'+DIFFS[diff][0]+' · ใช้เวลา '+fmt(e);$('win').classList.add('on')}
+function checkWin(){for(var i=0;i<16;i++)if(gr[i]!==sol[i])return;locked=true;stop();var e=Math.round(elapsed());$('msg').textContent='🎉 สำเร็จ! ใช้เวลา '+fmt(e);$('wtxt').textContent='ระดับ'+DIFFS[diff][0]+' · ใช้เวลา '+fmt(e);$('win').classList.add('on');}
 function tileDown(e){if(locked)return;e.preventDefault();begin(e,parseInt(this.dataset.v),null)}
 function cellDown(e){var i=parseInt(this.dataset.i);if(locked)return;e.preventDefault();if(giv[i])return;if(gr[i]>=0)begin(e,gr[i],i);else begin(e,null,i)}
 function begin(e,val,from){drag={val:val,from:from,x:e.clientX,y:e.clientY,moved:false,g:null};window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
