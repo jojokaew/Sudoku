@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ซูโดกุ 4×4 ABCD</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6a65;--bd:#cfcdc5;--bd2:#2b2b28;--A:#e5484d;--B:#2f7de1;--C:#2fa66a;--D:#e59a1a;--ok:#d7f3e3;--bad:#fbd9da;--emp:#fff1cf;--acc:#4b5bd6;--given:#eceae3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#232321;--tx:#f1f0ea;--mut:#a3a29a;--bd:#454540;--bd2:#d8d6cc;--ok:#1d4a33;--bad:#5a2326;--emp:#4d3c14;--acc:#8d98ff;--given:#2e2e2b;--A:#ff6b70;--B:#5a9cff;--C:#4cc88a;--D:#ffb83d}}
+:root[data-theme="dark"]{--bg:#171716;--card:#232321;--tx:#f1f0ea;--mut:#a3a29a;--bd:#454540;--bd2:#d8d6cc;--ok:#1d4a33;--bad:#5a2326;--emp:#4d3c14;--acc:#8d98ff;--given:#2e2e2b;--A:#ff6b70;--B:#5a9cff;--C:#4cc88a;--D:#ffb83d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Sarabun","Noto Sans Thai",sans-serif;padding:12px;display:flex;justify-content:center}
+.app{width:100%;max-width:380px}
+h1{font-size:20px;margin:4px 0 10px;text-align:center}
+.row{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+button,select{font:inherit;font-size:14px;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;cursor:pointer}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.timer{font-size:34px;font-variant-numeric:tabular-nums;text-align:center;font-weight:600;margin:2px 0 8px}
+.timer.low{color:var(--A)}
+.board{display:grid;grid-template-columns:repeat(4,1fr);width:100%;aspect-ratio:1;border:3px solid var(--bd2);border-radius:8px;overflow:hidden;background:var(--card);touch-action:none}
+.cell{display:flex;align-items:center;justify-content:center;font-size:clamp(28px,11vw,44px);font-weight:700;border:1px solid var(--bd);user-select:none;-webkit-user-select:none;touch-action:none;background:color-mix(in srgb,var(--cc) 12%,var(--card));color:var(--cc)}
+.heads{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:4px}.heads div{height:12px;background:var(--cc);border-radius:4px;margin:0 2px}
+.warn{position:fixed;inset:0;pointer-events:none;z-index:90;display:none;box-shadow:inset 0 0 0 6px #ff1f2d,inset 0 0 70px 24px rgba(255,0,0,.75);animation:bl .5s infinite alternate}.warn.on{display:block}@keyframes bl{from{opacity:.1}to{opacity:1}}
+.timer.big{font-size:68px;line-height:1.1}
+.board.veil{filter:blur(9px);pointer-events:none}
+.win{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:20px}.win.on{display:flex}
+.wcard{background:var(--card);color:var(--tx);border-radius:20px;padding:28px 24px;text-align:center;max-width:320px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.4);animation:pop .35s ease-out}
+.wcard .big{font-size:64px;line-height:1}.wcard h2{margin:10px 0 4px;font-size:24px}.wcard p{margin:4px 0 16px;color:var(--mut);font-size:16px}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.cell:nth-child(4n+2){border-right:3px solid var(--bd2)}
+.cell:nth-child(n+5):nth-child(-n+8){border-bottom:3px solid var(--bd2)}
+.c0{--cc:var(--A)}.c1{--cc:var(--B)}.c2{--cc:var(--C)}.c3{--cc:var(--D)}.cell.given{background:color-mix(in srgb,var(--cc) 32%,var(--card))}
+.cell.conf{box-shadow:inset 0 0 0 3px var(--A)}
+.cell.ok{background:var(--ok)}.cell.bad{background:var(--bad)}.cell.empty{background:var(--emp)}
+.cell.hov{box-shadow:inset 0 0 0 3px var(--acc)}
+.L0{color:var(--A)}.L1{color:var(--B)}.L2{color:var(--C)}.L3{color:var(--D)}
+.tray{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.tile{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(26px,9vw,38px);font-weight:700;border-radius:12px;border:2px solid currentColor;background:var(--card);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.tile.sel{background:currentColor}.tile.sel span{color:var(--card)}
+.tile.er{color:var(--mut);font-size:22px}
+.ghost{position:fixed;z-index:99;pointer-events:none;width:64px;height:64px;margin:-32px 0 0 -32px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700;border-radius:14px;background:var(--card);border:2px solid currentColor;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#msg{text-align:center;min-height:22px;margin:6px 0;font-size:15px}
+.sol{margin-top:10px}.sol h2{font-size:15px;margin:6px 0;text-align:center;color:var(--mut)}
+.sol .board{max-width:240px;margin:auto}.sol .cell{font-size:28px}
+.hint{font-size:12px;color:var(--mut);text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>ซูโดกุ 4×4 · A B C D</h1>
+<div class="row" id="diff"></div>
+<div class="row">
+<button id="mUp" class="on">⏱ Stopwatch</button>
+<button id="mDown">⏳ Timer</button>
+<select id="mins"><option value="30">30 วินาที</option><option value="60">1 นาที</option><option value="90">1.5 นาที</option><option value="120">2 นาที</option><option value="150">2.5 นาที</option><option value="180" selected>3 นาที</option><option value="300">5 นาที</option></select>
+</div>
+<div class="timer" id="time">00:00</div>
+<div class="warn" id="warn"></div>
+<div class="win" id="win"><div class="wcard"><div class="big" id="wem">🎉</div><h2 id="wtt">ทำสำเร��จแล้ว!</h2><p id="wtxt"></p><div class="row"><button class="pri" id="again">เล่นอีกครั้ง</button><button id="close">ปิด</button></div></div></div>
+<div class="heads"><div class="c0"></div><div class="c1"></div><div class="c2"></div><div class="c3"></div></div>
+<div class="board" id="board"></div>
+<div class="tray" id="tray"></div>
+<div id="msg"></div>
+<div class="row"><button class="pri" id="start">▶ เริ่มทำ</button><button class="pri" id="conf">✔ ยืนยันคำตอบ</button></div>
+<div class="row">
+<button class="pri" id="new">เกมใหม่</button>
+<button id="cmp">เทียบเฉลย</button>
+<button id="rev">เฉลย</button>
+</div>
+<div class="sol" id="sol" hidden><h2>เฉลย</h2><div class="board" id="solb"></div></div>
+<div class="hint">ลากตัวอักษรจากแถบด้านล่างไปวางในช่อง หรือแตะตัวอักษรแล้วแตะช่อง · ลากตัวในช่องออกนอกกระดานเพื่อลบ</div>
+</div>
+<script>
+var LET=['A','B','C','D'];
+var DIFFS=[['ง่าย',10],['กลาง',7],['ยาก',4]];
+var sol,giv,gr,started=false,diff=0,mode='up',limit=180,locked=false,sel=null,cmp=false,startT=0,tid=null,drag=null;
+var $=function(id){return document.getElementById(id)};
+function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function ok(g,i,v){var r=i>>2,c=i&3;for(var j=0;j<16;j++){if(j!==i&&g[j]===v){var r2=j>>2,c2=j&3;if(r2===r||c2===c||((r2>>1)===(r>>1)&&(c2>>1)===(c>>1)))return false}}return true}
+function cnt(g,lim){var i=g.indexOf(-1);if(i<0)return 1;var n=0;for(var v=0;v<4;v++){if(ok(g,i,v)){g[i]=v;n+=cnt(g,lim-n);g[i]=-1;if(n>=lim)break}}return n}
+function fill(g){var i=g.indexOf(-1);if(i<0)return true;var vs=shuf([0,1,2,3]);for(var k=0;k<4;k++){if(ok(g,i,vs[k])){g[i]=vs[k];if(fill(g))return true;g[i]=-1}}return false}
+function gen(){var s=Array(16).fill(-1);fill(s);var g=s.slice(),f=16,t=DIFFS[diff][1],o=shuf([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]);
+for(var k=0;k<16;k++){if(f<=t)break;var i=o[k],sv=g[i];g[i]=-1;if(cnt(g.slice(),2)!==1)g[i]=sv;else f--}
+sol=s;giv=g.map(function(v){return v>=0});gr=g.slice()}
+function fmt(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function elapsed(){return (Date.now()-startT)/1000}
+var AC=null,lastS=-1;
+function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(x){}return AC}
+function beep(s){try{var a=ac();if(!a)return;var o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=s===0?440:(s<=3?1100:800);g.gain.value=.12;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+(s===0?.9:.15));if(navigator.vibrate)navigator.vibrate(s===0?400:60)}catch(x){}}
+function warn(on){$('warn').classList.toggle('on',on)}
+document.addEventListener('pointerdown',ac);
+function tick(){var e=elapsed();if(mode==='up'){$('time').textContent=fmt(e);$('time').className='timer'}else{var r=limit-e,s=Math.max(0,Math.ceil(r));if(s<=10){warn(true);$('time').textContent=s;$('time').className='timer low big';if(s!==lastS){lastS=s;beep(s)}}else{warn(false);$('time').textContent=fmt(s);$('time').className='timer'}if(r<=0){stop();reveal('หมดเวลา! นี่คือเฉลย');}}}
+function stop(){clearInterval(tid);tid=null;warn(false)}
+function startTimer(){stop();lastS=-1;startT=Date.now();tick();tid=setInterval(tick,250)}
+function conflicts(){var c={};for(var i=0;i<16;i++){if(gr[i]>=0){var g=gr.slice();g[i]=-1;if(!ok(g,i,gr[i]))c[i]=1}}return c}
+function render(){var cs=conflicts(),cells=$('board').children;
+for(var i=0;i<16;i++){var el=cells[i],v=gr[i],cl='cell c'+(i&3);
+if(giv[i])cl+=' given';
+if(cmp&&!giv[i]){cl+=v<0?' empty':(v===sol[i]?' ok':' bad')}
+if(cs[i])cl+=' conf';el.className=cl;el.textContent=v>=0?LET[v]:''}
+var tl=$('tray').children;for(var k=0;k<5;k++)tl[k].classList.toggle('sel',sel===(k<4?k:-2))}
+function build(){var b=$('board');b.innerHTML='';for(var i=0;i<16;i++){var d=document.createElement('div');d.dataset.i=i;d.className='cell';d.addEventListener('pointerdown',cellDown);b.appendChild(d)}
+var t=$('tray');t.innerHTML='';for(var k=0;k<5;k++){var e=document.createElement('div');e.className='tile'+(k<4?'':' er');e.innerHTML='<span>'+(k<4?LET[k]:'⌫')+'</span>';e.dataset.v=k<4?k:-2;e.addEventListener('pointerdown',tileDown);t.appendChild(e)}
+var dd=$('diff');dd.innerHTML='';DIFFS.forEach(function(d,n){var bt=document.createElement('button');bt.textContent=d[0];bt.className=n===diff?'on':'';bt.onclick=function(){diff=n;build();newGame()};dd.appendChild(bt)})}
+function setCell(i,v){if(locked||giv[i])return;gr[i]=v<0?-1:v;cmp=false;$('msg').textContent='';render()}
+function checkWin(){for(var i=0;i<16;i++)if(gr[i]!==sol[i])return;locked=true;stop();var e=Math.round(elapsed());$('msg').textContent='🎉 สำเร็จ! ใช้เวลา '+fmt(e);$('wtxt').textContent='ระดับ'+DIFFS[diff][0]+' · ใช้เวลา '+fmt(e);$('win').classList.add('on')}
+function tileDown(e){if(locked)return;e.preventDefault();begin(e,parseInt(this.dataset.v),null)}
+function cellDown(e){var i=parseInt(this.dataset.i);if(locked)return;e.preventDefault();if(giv[i])return;if(gr[i]>=0)begin(e,gr[i],i);else begin(e,null,i)}
+function begin(e,val,from){drag={val:val,from:from,x:e.clientX,y:e.clientY,moved:false,g:null};window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
+function cellAt(x,y){var el=document.elementFromPoint(x,y);var c=el&&el.closest?el.closest('#board .cell'):null;return c?parseInt(c.dataset.i):-1}
+function mv(e){if(!drag||drag.val===null||drag.val<0)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;var g=document.createElement('div');g.className='ghost';g.textContent=LET[drag.val];document.body.appendChild(g);drag.g=g}
+if(drag.moved){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';var h=cellAt(e.clientX,e.clientY),cs=$('board').children;drag.g.style.color=h>=0?'var('+['--A','--B','--C','--D'][h&3]+')':'var(--tx)';for(var i=0;i<16;i++)cs[i].classList.toggle('hov',i===h&&!giv[i])}}
+function up(e){window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);if(!drag)return;var d=drag;drag=null;if(d.g)d.g.remove();
+var cs=$('board').children;for(var i=0;i<16;i++)cs[i].classList.remove('hov');
+if(d.moved){var t=cellAt(e.clientX,e.clientY);if(t>=0&&!giv[t]){if(d.from!==null&&d.from!==t)gr[d.from]=-1;setCell(t,d.val)}else if(t<0&&d.from!==null){setCell(d.from,-1)}else render()}
+else{if(d.from===null&&d.val===null)return;
+if(d.from===null){sel=(sel===d.val)?null:d.val;render()}
+else{if(sel!==null)setCell(d.from,sel)}}}
+function reveal(m){locked=true;stop();cmp=false;render();var b=$('solb');b.innerHTML='';for(var i=0;i<16;i++){var d=document.createElement('div');d.className='cell c'+(i&3)+(giv[i]?' given':'');d.textContent=LET[sol[i]];b.appendChild(d)}$('sol').hidden=false;$('msg').textContent=m||'เฉลยแล้ว — กด “เทียบเฉลย” เพื่อดูว่าที่ทำถูกหรือผิด'}
+function compare(){cmp=true;render();var ok_=0,bad=0,em=0;for(var i=0;i<16;i++){if(giv[i])continue;if(gr[i]<0)em++;else if(gr[i]===sol[i])ok_++;else bad++}
+$('msg').textContent='ถูก '+ok_+' · ผิด '+bad+' · ยังว่าง '+em+(bad+em===0?' 🎉':'')}
+function newGame(){gen();locked=true;started=false;sel=null;cmp=false;stop();$('time').className='timer';$('time').textContent=mode==='up'?'00:00':fmt(limit);$('start').hidden=false;$('win').classList.remove('on');$('sol').hidden=true;$('msg').textContent='';render();$('board').classList.add('veil');$('msg').textContent='กด “เริ่มทำ” เพื่อเริ่มจับเวลา'}
+function oldConfirm(){if(!started){$('msg').textContent='กด “เริ่มทำ” ก่อน';return}if(locked)return;var em=0,bad=0;for(var i=0;i<16;i++){if(gr[i]<0)em++;else if(gr[i]!==sol[i])bad++}
+if(em>0){$('msg').textContent='ยังเติมไม่ครบ — เหลืออีก '+em+' ช่อง';return}
+if(bad>0){$('msg').textContent='ยังไม่ถูกต้อง ลองดูและแก้ไขอีกครั้ง';return}
+checkWin()}
+$('start').onclick=function(){if(started)return;started=true;locked=false;$('board').classList.remove('veil');$('start').hidden=true;$('msg').textContent='';startTimer()};
+function confirmAns(){if(!started){$('msg').textContent='กด “เริ่มทำ” ก่อน';return}if(locked)return;locked=true;stop();var ok_=0,bad=0,em=0;for(var i=0;i<16;i++){if(giv[i])continue;if(gr[i]<0)em++;else if(gr[i]===sol[i])ok_++;else bad++}
+cmp=true;sel=null;render();var all=bad+em===0,e=Math.round(elapsed());
+$('wem').textContent=all?'🎉':'📝';$('wtt').textContent=all?'ทำสำเร็จแล้ว!':'ตรวจคำตอบแล้ว';
+$('wtxt').textContent=(all?'':'ถูก '+ok_+' · ผิด '+bad+' · ว่าง '+em+' · ')+'ระดับ'+DIFFS[diff][0]+' · ใช้เวลา '+fmt(e);
+$('msg').textContent=all?'🎉 สำเร็จ! ใช้เวลา '+fmt(e):'ตรวจแล้ว: ถูก '+ok_+' · ผิด '+bad+' · ว่าง '+em+' — กด “เฉลย” เพื่อดูคำตอบ หรือ “เกมใหม่”';
+$('win').classList.add('on')}
+$('conf').onclick=confirmAns;
+$('new').onclick=newGame;$('again').onclick=newGame;$('close').onclick=function(){$('win').classList.remove('on')};$('rev').onclick=function(){if(!started){$('msg').textContent='กด “เริ่มทำ” ก่อน';return}reveal()};$('cmp').onclick=function(){if(!started){$('msg').textContent='กด “เริ่มทำ” ก่อน';return}compare()};
+$('mUp').onclick=function(){mode='up';$('mUp').className='on';$('mDown').className='';newGame()};
+$('mDown').onclick=function(){mode='down';$('mDown').className='on';$('mUp').className='';limit=parseInt($('mins').value);newGame()};
+$('mins').onchange=function(){limit=parseInt(this.value);if(mode==='down')newGame()};
+build();newGame();
+</script>
+</body>
+</html>
